@@ -80,7 +80,7 @@ await new Promise(resolve => fakePrometheus.listen(0, '127.0.0.1', resolve));
 config.prometheusUrl = `http://127.0.0.1:${fakePrometheus.address().port}`;
 const prometheus = new Prometheus(config); const service = createService(config, prometheus);
 const tag = data => ({ ...data, source: { ...data.source, demo: true } });
-const server = createServer({ ...service, overview: async () => tag(await service.overview()), history: async (...args) => tag(await service.history(...args)), statusHistory: async () => tag(await service.statusHistory()) });
+const server = createServer({ ...service, overview: async () => tag(await service.overview()), history: async (...args) => tag(await service.history(...args)), statusHistory: async (...args) => tag(await service.statusHistory(...args)) });
 const port = Number(process.env.DEMO_PORT || 3001);
 server.listen(port, '127.0.0.1', () => console.log(`模拟演示（非真实监控）：http://127.0.0.1:${port}`));
 server.on('error', e => { console.error(`Preview failed: ${e.code}`); prometheus.close(); fakePrometheus.close(); process.exitCode = 1; });

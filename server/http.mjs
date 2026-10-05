@@ -27,8 +27,8 @@ export function createServer(service, staticRoot = dist) {
           return json(res, 200, await service.overview());
         }
         if (path === '/api/status-history') {
-          if ([...url.searchParams.keys()].length) return json(res, 400, { error: '不支持自定义查询参数' });
-          return json(res, 200, await service.statusHistory());
+          if ([...url.searchParams.keys()].some(k => k !== 'end') || url.searchParams.getAll('end').length > 1) return json(res, 400, { error: '无效查询参数' });
+          return json(res, 200, await service.statusHistory(url.searchParams.get('end') ?? undefined));
         }
         const match = path.match(/^\/api\/buildings\/([a-zA-Z0-9_-]+)\/history$/);
         if (match) {

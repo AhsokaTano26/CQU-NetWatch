@@ -42,9 +42,22 @@ export function summarizeStatusHistory(raw,config,start,end,step,errors) {
   incidents.sort((a,b)=>b.start-a.start);
   return {campuses,incidents:incidents.slice(0,100),start,end,step,generatedAt:Math.floor(Date.now()/1000),timezone:'Asia/Shanghai',errors};
 }
+export function statusHistoryWindow(requestedEnd, now = Math.floor(Date.now()/1000)) {
+  const step = 900, duration = 604800;
+  let end = Math.floor(now / step) * step;
+  if (requestedEnd !== undefined && requestedEnd !== null) {
+    const value = String(requestedEnd);
+    const timestamp = Number(value);
+    if (!/^\d+$/.test(value) || !Number.isSafeInteger(timestamp) || timestamp < duration || timestamp > now) {
+      throw Object.assign(new Error('无效历史截止时间'), { status: 400 });
+    }
+    end = Math.floor(timestamp / step) * step;
+  }
+  return { start: end - duration, end, step };
+}
 export function createStatusHistory(config,prometheus){
-  return async()=>{
-    const step=900,end=Math.floor(Date.now()/1000/step)*step,start=end-604800;
+  return async(requestedEnd)=>{
+    const { start, end, step } = statusHistoryWindow(requestedEnd);
     const expressions=buildStatusExpressions(config),keys=Object.keys(expressions);
     const results=await Promise.allSettled(keys.map(k=>expressions[k]&&config.prometheusUrl?prometheus.queryExpression(expressions[k],{start,end,step},300):Promise.resolve([])));
     const raw={},errors=[];results.forEach((r,i)=>{if(r.status==='fulfilled')raw[keys[i]]=r.value;else{raw[keys[i]]=[];errors.push(keys[i]);}});

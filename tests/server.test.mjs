@@ -90,6 +90,12 @@ test('public API accepts only GET and known range/building, never arbitrary quer
   assert.equal((await fetch(url + '/api/overview')).status, 200);
   const statusHistory = await fetch(url + '/api/status-history'); assert.equal(statusHistory.status, 200); assert.equal((await statusHistory.json()).source.state, 'unconfigured');
   assert.equal((await fetch(url + '/api/status-history?query=up')).status, 400);
+  const oldEnd=Math.floor(Date.now()/900000)*900-604800;
+  const oldPage=await fetch(url+`/api/status-history?end=${oldEnd}`);assert.equal(oldPage.status,200);
+  const old=await oldPage.json();assert.equal(old.end,oldEnd);assert.equal(old.end-old.start,604800);
+  for(const query of ['end=', 'end=-1', 'end=1e9', 'end=1800000000&end=1800000000', `end=${Math.floor(Date.now()/1000)+86400}`, 'end=1800000000&start=0']) {
+   assert.equal((await fetch(url+'/api/status-history?'+query)).status,400,query);
+  }
   assert.equal((await fetch(url + '/api/overview?query=up')).status, 400);
   assert.equal((await fetch(url + '/api/overview', { method: 'POST' })).status, 405);
   assert.equal((await fetch(url + '/api/buildings/hx-zy05/history?range=100d')).status, 400);
