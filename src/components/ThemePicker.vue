@@ -8,8 +8,9 @@ const choices = [
   { value: 'system' as const, label: '跟随系统', icon: 'monitor' },
 ]
 const selected = computed(() => choices.find(choice => choice.value === themeMode.value)!)
-const open = ref(false); const root = ref<HTMLElement>(); const trigger = ref<HTMLButtonElement>()
-async function show() {
+const open = ref(false); const keyboardOpen = ref(false); const root = ref<HTMLElement>(); const trigger = ref<HTMLButtonElement>()
+async function show(event?: MouseEvent | KeyboardEvent) {
+  keyboardOpen.value = event instanceof KeyboardEvent || event?.detail === 0;
   open.value = true
   await nextTick()
   root.value?.querySelector<HTMLButtonElement>(`[data-mode="${themeMode.value}"]`)?.focus()
@@ -31,14 +32,14 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
 </script>
 <template>
   <div ref="root" class="theme-picker">
-    <button ref="trigger" class="theme-trigger" aria-label="外观模式" aria-haspopup="menu" :aria-expanded="open" aria-controls="appearance-menu" @click="open ? close() : show()" @keydown.down.prevent="show()" @keydown.esc.prevent="close(true)">
+    <button ref="trigger" class="theme-trigger" aria-label="外观模式" aria-haspopup="menu" :aria-expanded="open" aria-controls="appearance-menu" @click="open ? close() : show($event)" @keydown.down.prevent="show($event)" @keydown.esc.prevent="close(true)">
       <Icon :name="selected.icon" :size="17" /><span>{{ selected.label }}</span><Icon name="chevron" :size="13" />
     </button>
-    <div v-if="open" id="appearance-menu" class="theme-menu" role="menu" aria-label="外观模式" @keydown="keys">
+    <Transition name="popover"><div v-if="open" id="appearance-menu" :class="{ 'motion-instant': keyboardOpen }" :aria-hidden="!open || undefined" :inert="!open" class="theme-menu" role="menu" aria-label="外观模式" @keydown="keys">
       <span class="theme-menu-label">外观</span>
       <button v-for="choice in choices" :key="choice.value" :data-mode="choice.value" role="menuitemradio" :aria-checked="themeMode === choice.value" :class="{ chosen: themeMode === choice.value }" @click="choose(choice.value)">
         <Icon :name="choice.icon" :size="17" /><span>{{ choice.label }}</span><Icon v-if="themeMode === choice.value" name="check" :size="16" />
       </button>
-    </div>
+    </div></Transition>
   </div>
 </template>

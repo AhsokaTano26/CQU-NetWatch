@@ -84,3 +84,50 @@
 [data-theme=dark] .select-trigger{border-color:var(--line);color:var(--text)}[data-theme=dark] .select-popup{box-shadow:0 8px 24px #0004}
 @media(max-width:700px){.select-trigger{font-size:14px;min-height:42px}.filter-bar .select-trigger{max-width:130px}.history-filters .select-trigger{min-width:0;width:100%;max-width:100%}.history-toolbar .select-trigger{max-width:155px}.select-option{min-height:42px}}
 .event-probes{display:grid;gap:5px;margin-top:8px;font-size:12px;line-height:1.7;color:#758192;overflow-wrap:anywhere}[data-theme=dark] .event-probes{color:var(--text-secondary)}
+
+/* Motion stays on stable Vue keys, so polling does not replay entrance effects. */
+:root{--motion-out:cubic-bezier(.23,1,.32,1);--motion-drawer:cubic-bezier(.32,.72,0,1)}
+.route-view{min-width:0}
+.page-enter-active{transition:opacity 220ms var(--motion-out),transform 220ms var(--motion-out)}
+.page-leave-active{transition:opacity 100ms ease-out,transform 100ms ease-out;pointer-events:none}
+.page-enter-from{opacity:0;transform:translateY(10px)}
+.page-leave-to{opacity:0;transform:translateY(-4px)}
+.campus-list,.building-grid,.event-list{position:relative}
+.building-tile.buildings-enter-active{transition:opacity 220ms var(--motion-out),transform 220ms var(--motion-out);transition-delay:var(--item-delay,0ms)}
+.building-tile.buildings-leave-active,.campus-leave-active,.event-leave-active{position:absolute;pointer-events:none;transition:opacity 120ms ease-out,transform 120ms ease-out}
+.buildings-enter-from,.buildings-leave-to{opacity:0;transform:translateY(6px) scale(.98)}
+.building-tile.buildings-move,.campus-move,.event-move,.table-row-move,.toast-move{transition:transform 240ms var(--motion-out)}
+.campus-enter-active,.event-enter-active{transition:opacity 220ms var(--motion-out),transform 220ms var(--motion-out)}
+.campus-enter-from,.campus-leave-to,.event-enter-from,.event-leave-to{opacity:0;transform:translateY(8px)}
+.event-leave-active{margin-top:0}
+.table-row-enter-active,.detail-row-enter-active{transition:opacity 180ms var(--motion-out),transform 180ms var(--motion-out)}
+.table-row-leave-active,.detail-row-leave-active{transition:opacity 100ms ease-out;pointer-events:none}
+.table-row-enter-from,.table-row-leave-to,.detail-row-enter-from,.detail-row-leave-to{opacity:0}
+.detail-row-enter-from{transform:translateY(-4px)}
+.popover-enter-active{transition:opacity 160ms var(--motion-out),transform 160ms var(--motion-out)}
+.popover-leave-active{transition:opacity 100ms ease-out,transform 100ms ease-out;pointer-events:none}
+.popover-enter-from,.popover-leave-to{opacity:0;transform:translateY(var(--popover-y,-4px)) scale(.97)}
+.theme-menu{transform-origin:top right}
+.motion-instant.popover-enter-active,.motion-instant.popover-leave-active{transition:none}
+.select-trigger>svg:last-child,.theme-trigger>svg:last-child{transition:transform 180ms var(--motion-out)}
+.select-trigger[aria-expanded=true]>svg:last-child,.theme-trigger[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+.disclosure{display:grid;grid-template-rows:1fr}
+.disclosure>div{min-height:0;overflow:hidden}
+.disclosure-enter-active,.disclosure-leave-active{transition:grid-template-rows 260ms var(--motion-out),opacity 200ms var(--motion-out)}
+.disclosure-enter-from,.disclosure-leave-to{grid-template-rows:0fr;opacity:0}
+.toast-enter-active{transition:opacity 240ms var(--motion-out),transform 240ms var(--motion-out)}
+.toast-leave-active{position:absolute;pointer-events:none;transition:opacity 140ms ease-out,transform 140ms ease-out}
+.toast-enter-from,.toast-leave-to{opacity:0;transform:translateX(20px) scale(.98)}
+.backdrop-enter-active,.backdrop-leave-active{transition:opacity 200ms ease-out}
+.backdrop-enter-from,.backdrop-leave-to{opacity:0}
+.button,.icon-button,.text-button,.toast-close,.select-trigger,.theme-trigger,.summary-panel>button,.campus-nav>button,.theme-menu button{transition:transform 150ms var(--motion-out),background-color 150ms ease-out,border-color 150ms ease-out,color 150ms ease-out}
+.button:active:not(:disabled),.icon-button:active:not(:disabled),.text-button:active:not(:disabled),.toast-close:active,.select-trigger:active,.theme-trigger:active,.summary-panel>button:active,.campus-nav>button:active,.theme-menu button:active{transform:scale(.97)}
+.building-tile{transition:transform 180ms var(--motion-out),border-color 180ms ease-out,box-shadow 180ms ease-out}
+.tile-arrow{transition:transform 180ms var(--motion-out),opacity 180ms ease-out}
+.primary-nav a{transition:background-color 160ms ease-out,color 160ms ease-out}
+@media(hover:hover) and (pointer:fine){.building-tile:hover{transform:translateY(-2px)}.building-tile:hover .tile-arrow{transform:translateX(2px)}.button:hover:not(:disabled){transform:translateY(-1px)}}
+.status-explanation[open]>p{animation:content-in 200ms var(--motion-out) both}
+.metric-chart{animation:content-in 240ms var(--motion-out) both}
+@keyframes content-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.sidebar{transition:transform 280ms var(--motion-drawer)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.page-enter-from,.page-leave-to,.buildings-enter-from,.buildings-leave-to,.campus-enter-from,.campus-leave-to,.event-enter-from,.event-leave-to,.popover-enter-from,.popover-leave-to,.toast-enter-from,.toast-leave-to,.detail-row-enter-from{transform:none!important;opacity:1}.disclosure-enter-from,.disclosure-leave-to{grid-template-rows:1fr;opacity:1}}

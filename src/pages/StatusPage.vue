@@ -53,6 +53,6 @@ function sampleLabel(name: string, sample: Pick<StatusSample,'time'|'status'|'on
     <SourceNotice v-if="history?.source.state === 'partial' || history?.source.state === 'error'" :source="history.source" />
     <div v-for="incident in incidents" :key="incident.id" class="historical-incident"><div class="incident-timeline-dot"></div><div><span class="incident-outcome" :class="incident.outcome">{{ incident.outcome === 'resolved' ? '观测恢复' : incident.outcome === 'unknown' ? '后续观测缺失' : '截至最后采样仍异常' }}</span><h3>{{ incident.title }}</h3><p>{{ time(incident.start) }} — {{ incident.end ? time(incident.end) : '最后有效采样' }}</p><p>起始观测涉及 {{ incident.affectedBuildings }} / {{ incident.monitoredBuildings }} 栋。{{ incident.kind === 'loss' ? '任一探针、任一目标丢包率大于 0 的楼栋范围满足校区异常条件。' : '探针未上报达到 30 分钟的楼栋范围满足校区异常条件；超过 24 小时的节点不参与。' }}</p></div></div>
     <p v-if="history && !incidents.length" class="status-history-empty">当前筛选范围没有观测到符合规则的大面积异常片段。无数据时段不能用于排除故障。</p>
-    <p class="status-history-footnote">历史规则：至少 3 栋且占近期有监控楼栋的 60% 出现下线或严重丢包。15 分钟采样可能遗漏短时异常，时间边界为采样精度；当前事件使用 P95/P99 和 2 分钟持续确认。</p>
+    <p class="status-history-footnote">历史规则：至少 3 栋且占近期有监控楼栋的 60% 出现断网或丢包。15 分钟采样可能遗漏短时异常，时间边界为采样精度；当前丢包率大于 0 即告警，超过 max(5%, P99 + 2 个百分点) 判为严重。探针 30 分钟未上报视为断网，超过 24 小时退出故障统计。</p>
   </section>
 </template>

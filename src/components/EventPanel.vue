@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { freezeLeave, clearLeave } from '../motion'
 import { overview, region, stale, requestError, percent, time, networkName } from '../api'
 import type { NetworkEvent } from '../types'
 import Icon from './Icon.vue'
@@ -59,14 +60,14 @@ function openCampus(event: NetworkEvent) { region.value = event.campus }
     <p v-if="unavailable" class="event-empty">{{ stale || requestError ? '事件数据暂不可用，等待最新观测。' : '正在读取探针上报和丢包观测。' }}</p>
     <template v-else>
       <p v-if="data.state === 'partial'" class="event-caveat">部分事件查询失败，校区事件暂无法判定；缺少观测不代表故障恢复。</p>
-      <div v-for="event in visible" :key="event.id" class="event-card" :class="event.severity">
+      <TransitionGroup name="event" tag="div" class="event-list" appear @before-leave="freezeLeave" @after-leave="clearLeave" @leave-cancelled="clearLeave"><div v-for="event in visible" :key="event.id" class="event-card" :class="event.severity">
         <span class="event-severity">{{ event.severity === 'critical' ? '严重' : '注意' }}</span>
         <div class="event-body"><h3>{{ event.title }}</h3><p>{{ event.message }}</p><div class="event-evidence"><span v-if="event.kind === 'loss' && event.scope === 'building'">最高 {{ percent(event.value) }} <span class="event-divider">/</span> 严重阈值 {{ percent(event.criticalThreshold) }}<template v-if="event.baselineAvailable"> <span class="event-divider">·</span> P99 {{ percent(event.p99) }}</template><template v-else> · 历史基线不足，严重阈值暂用 5%</template></span><span v-else-if="event.scope === 'campus'">覆盖 {{ event.affectedBuildings }} / {{ event.monitoredBuildings }} 栋近期有监控楼栋</span></div><div v-if="event.affectedProbes?.length" class="event-probes"><span v-for="probe in event.affectedProbes" :key="probe.id + probe.network">{{ probe.id }} · {{ networkName(probe.network) }}<template v-if="event.kind === 'offline'"> · 上次上报 {{ time(probe.lastSeen) }}</template><template v-else> · {{ percent(probe.value) }}<template v-if="probe.targets?.length"> · {{ probe.targets.map(t => t.target).join('、') }}</template></template></span></div></div>
         <RouterLink v-if="event.buildingId" :to="`/buildings/${event.buildingId}`" class="event-link">查看楼栋 <Icon name="arrow" :size="16" /></RouterLink><RouterLink v-else to="/" class="event-link" @click="openCampus(event)">查看校区 <Icon name="arrow" :size="16" /></RouterLink>
-      </div>
+      </div></TransitionGroup>
       <p v-if="!events.length" class="event-empty">当前范围内未发现符合事件规则的异常。</p>
       <div class="event-footer"><span>P99 参考基线：{{ data.baselineBuildings }} / {{ data.monitoredBuildings }} 栋 · 排除最近 15 分钟 · 超过 24 小时的节点退出故障统计</span><button v-if="events.length > 3" class="text-button" @click="expanded = !expanded">{{ expanded ? '收起事件' : `查看全部 ${events.length} 项` }}</button></div>
     </template>
   </section>
-  <Teleport to="body"><div class="event-toasts" aria-live="polite" aria-atomic="false"><article v-for="toast in toasts" :key="toast.key" class="event-toast" :class="toast.recovered ? 'recovered' : toast.event.severity"><Icon name="info" :size="22" /><div><strong>{{ toast.recovered ? `${toast.event.buildingName || campusName(toast.event.campus)}异常已缓解` : toast.event.title }}</strong><p>{{ toast.recovered ? '最新有效观测已满足恢复条件。' : '最新观测触发告警，查看顶部状态公告了解详情。' }}</p><RouterLink v-if="toast.event.buildingId" :to="`/buildings/${toast.event.buildingId}`" class="text-button" @click="dismiss(toast.key)">查看详情</RouterLink><RouterLink v-else to="/" class="text-button" @click="openCampus(toast.event); dismiss(toast.key)">查看校区</RouterLink></div><button class="toast-close" @click="dismiss(toast.key)" aria-label="关闭事件通知">×</button></article></div></Teleport>
+  <Teleport to="body"><TransitionGroup name="toast" tag="div" appear @before-leave="freezeLeave" @after-leave="clearLeave" @leave-cancelled="clearLeave" class="event-toasts" aria-live="polite" aria-atomic="false"><article v-for="toast in toasts" :key="toast.key" class="event-toast" :class="toast.recovered ? 'recovered' : toast.event.severity"><Icon name="info" :size="22" /><div><strong>{{ toast.recovered ? `${toast.event.buildingName || campusName(toast.event.campus)}异常已缓解` : toast.event.title }}</strong><p>{{ toast.recovered ? '最新有效观测已满足恢复条件。' : '最新观测触发告警，查看顶部状态公告了解详情。' }}</p><RouterLink v-if="toast.event.buildingId" :to="`/buildings/${toast.event.buildingId}`" class="text-button" @click="dismiss(toast.key)">查看详情</RouterLink><RouterLink v-else to="/" class="text-button" @click="openCampus(toast.event); dismiss(toast.key)">查看校区</RouterLink></div><button class="toast-close" @click="dismiss(toast.key)" aria-label="关闭事件通知">×</button></article></TransitionGroup></Teleport>
 </template>

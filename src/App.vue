@@ -19,7 +19,7 @@ onMounted(startRefresh); onUnmounted(stopRefresh)
 <template>
   <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="app-shell">
-    <button v-if="mobileOpen" class="sidebar-backdrop" @click="mobileOpen = false" aria-label="关闭导航"></button>
+    <Transition name="backdrop"><button v-if="mobileOpen" class="sidebar-backdrop" @click="mobileOpen = false" aria-label="关闭导航"></button></Transition>
     <aside class="sidebar" :class="{ open: mobileOpen }">
       <RouterLink to="/" class="brand" @click="mobileOpen = false"><img src="/favicon.svg" width="36" height="36" alt="" /><span>CQU NetProbe<small>校园网络监控</small></span></RouterLink>
       <nav aria-label="主导航" class="primary-nav">
@@ -36,7 +36,7 @@ onMounted(startRefresh); onUnmounted(stopRefresh)
         <div class="topbar-label"><button class="icon-button mobile-menu" @click="mobileOpen = !mobileOpen" aria-label="打开导航" :aria-expanded="mobileOpen"><Icon name="menu" /></button><span>重庆大学 <span class="separator">/</span> 网络监控</span></div>
         <div class="refresh-tools"><ThemePicker /><span class="update-time"><Icon name="clock" :size="14" /><span :title="time(overview?.generatedAt)">更新于 {{ overview ? new Date(overview.generatedAt * 1000).toLocaleTimeString('zh-CN', { hour12: false }) : '—' }}</span></span><button class="button" @click="refresh()" :disabled="loading"><Icon name="refresh" :size="16" :class="{ spinning: loading }" />{{ loading ? '更新中' : '手动刷新' }}</button></div>
       </header>
-      <main id="main" tabindex="-1"><SourceNotice :source="overview?.source" :error="requestError" :stale="stale" /><GlobalStatus v-if="route.path === '/'" /><EventPanel v-if="route.path !== '/status'" /><RouterView /></main>
+      <main id="main" tabindex="-1"><SourceNotice :source="overview?.source" :error="requestError" :stale="stale" /><GlobalStatus v-if="route.path === '/'" /><EventPanel v-if="route.path !== '/status'" /><RouterView v-slot="{ Component, route: viewRoute }"><Transition name="page" mode="out-in"><div :key="viewRoute.path" class="route-view"><component :is="Component" /></div></Transition></RouterView></main>
       <footer class="page-footer"><span>CQU NetProbe <span class="separator">·</span> 重庆大学校园网络监控</span><span>监控结果仅反映已部署探针的观测情况</span></footer>
     </div>
   </div>
